@@ -54,38 +54,3 @@ export interface WsStatus {
     paused: boolean;
     subscribedInstruments: IndexInstrument[];
 }
-
-export type FeedSource = 'NONE' | 'LIVE' | 'REPLAY';
-
-export interface DatasetSummary {
-    sessionId: string;
-    basketPreset: string;
-    feedMode: string;
-    startTime: string;
-    endTime: string | null;
-    durationSeconds: number;
-    instrumentCount: number;
-    framesBinSizeBytes: number;
-    indexFileSizeBytes: number;
-}
-
-export interface ReplayLoadResponse {
-    sessionId: string;
-    totalFrames: number;
-    sessionStart: string;
-    durationSeconds: number;
-}
-
-export interface ReplayStatus {
-    loaded: boolean;
-    playing: boolean;
-    paused: boolean;
-    speed: number;
-    cursor: number;
-    totalFrames: number;
-    progressPct: number;
-    sessionStart: string | null;
-    currentTime: string | null;
-    sessionId: string | null;
-}
-

@@ -4,9 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { WebSocketService } from '../../services/websocket.service';
-import { FeedModeService } from '../../services/feed-mode.service';
-import { ToastService } from '../../services/toast.service';
-import { FeedSource } from '../../models/tick-data.model';
 
 @Component({
     selector: 'app-header-bar',
@@ -23,29 +20,20 @@ export class HeaderBarComponent implements OnInit, OnDestroy {
     subscribing = false;
     subscribedIndices: string[] = [];
     message = '';
-    mode: FeedSource = 'NONE';
 
     private destroy$ = new Subject<void>();
 
     constructor(
         private apiService: ApiService,
-        private wsService: WebSocketService,
-        private feedMode: FeedModeService,
-        private toast: ToastService,
+        private wsService: WebSocketService
     ) { }
 
     ngOnInit(): void {
         this.wsService.connected$.pipe(takeUntil(this.destroy$)).subscribe(c => {
             this.connected = c;
         });
-        this.feedMode.mode$.pipe(takeUntil(this.destroy$)).subscribe(m => (this.mode = m));
-        this.apiService.subscribedIndices$
-            .pipe(takeUntil(this.destroy$))
-            .subscribe(list => (this.subscribedIndices = list));
         this.pollStatus();
     }
-
-    get isReplay(): boolean { return this.mode === 'REPLAY'; }
 
     pollStatus(): void {
         this.apiService.getWsStatus().subscribe({
@@ -73,14 +61,11 @@ export class HeaderBarComponent implements OnInit, OnDestroy {
                 this.subscribing = false;
                 this.subscribedIndices = [...this.subscribedIndices, this.selectedIndex];
                 this.apiService.subscribedIndices$.next(this.subscribedIndices);
-                if (this.mode === 'NONE') this.feedMode.setMode('LIVE');
                 this.pollStatus();
             },
             error: err => {
                 console.error('[HeaderBar] Subscribe error:', err);
-                const msg = err.error?.message || 'Subscribe failed';
-                this.message = msg;
-                this.toast.error(msg);
+                this.message = err.error?.message || 'Subscribe failed';
                 this.subscribing = false;
             },
         });
@@ -93,7 +78,6 @@ export class HeaderBarComponent implements OnInit, OnDestroy {
                 this.message = res.message;
                 this.subscribedIndices = this.subscribedIndices.filter(s => s !== symbol);
                 this.apiService.subscribedIndices$.next(this.subscribedIndices);
-                this.apiService.emitValidSecurityIds();
                 this.pollStatus();
             },
             error: err => {
@@ -112,7 +96,6 @@ export class HeaderBarComponent implements OnInit, OnDestroy {
                 this.subscribedIndices = [];
                 this.apiService.subscribedIndices$.next([]);
                 this.apiService.emitClearAll();
-                this.feedMode.setMode('NONE');
             },
             error: err => {
                 console.error('[HeaderBar] Disconnect error:', err);
