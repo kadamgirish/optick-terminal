@@ -11,8 +11,7 @@
                 }
             </select>
             <button class="btn" (click)="loadDatasets()" title="Refresh list">↻</button>
-            <button class="btn btn-primary" (click)="onLoad()"
-                [disabled]="!selectedSessionId || loading">
+            <button class="btn btn-primary" (click)="onLoad()" [disabled]="!selectedSessionId || loading">
                 {{ loading ? 'Loading...' : 'Load' }}
             </button>
         </div>
@@ -53,8 +52,8 @@
 
         <div class="group">
             <label class="lbl">Speed</label>
-            <input type="number" min="0.1" step="0.1" [(ngModel)]="speedInput"
-                (change)="applySpeed()" class="num" [disabled]="!canPlayback" />
+            <input type="number" min="0.1" step="0.1" [(ngModel)]="speedInput" (change)="applySpeed()" class="num"
+                [disabled]="!canPlayback" />
             @for (p of speedPresets; track p) {
             <button class="btn btn-sm" (click)="onSpeedPreset(p)" [disabled]="!canPlayback">
                 {{ p }}×

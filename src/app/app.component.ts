@@ -68,7 +68,7 @@ export class AppComponent implements OnInit, OnDestroy {
           this.feedMode.setMode('LIVE');
           return;
         }
-        this.replay.getStatus().subscribe({
+        this.replay.refreshStatus().subscribe({
           next: rs => {
             if (rs.loaded) this.feedMode.setMode('REPLAY');
           },
@@ -81,13 +81,12 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onSelectLive(): void {
     if (this.mode === 'REPLAY') {
-      this.replay.getStatus().subscribe(rs => {
-        if (rs.loaded) {
-          this.toast.error('Stop the current replay session before switching to Live');
-          return;
-        }
-        this.feedMode.setMode('LIVE');
-      });
+      const rs = this.replay.status$.value;
+      if (rs?.loaded) {
+        this.toast.error('Stop the current replay session before switching to Live');
+        return;
+      }
+      this.feedMode.setMode('LIVE');
       return;
     }
     this.feedMode.setMode('LIVE');

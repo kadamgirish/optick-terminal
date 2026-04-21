@@ -30,7 +30,9 @@
   font-size: 0.85rem;
   cursor: pointer;
 
-  &:hover { background: #eaeef2; }
+  &:hover {
+    background: #eaeef2;
+  }
 
   &.active {
     background: #0969da;
@@ -46,9 +48,10 @@
   letter-spacing: 0.5px;
   color: #8c959f;
 
-  &.on { color: #0969da; }
+  &.on {
+    color: #0969da;
+  }
 }
-
 
 .dashboard-body {
   display: grid;

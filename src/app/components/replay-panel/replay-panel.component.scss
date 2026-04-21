@@ -1,201 +1,201 @@
 .replay-panel {
-    background: #ffffff;
-    border: 1px solid #d0d7de;
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
-    margin: 0.75rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  background: #ffffff;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .panel-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
 
-    &.disabled {
-        opacity: 0.55;
-    }
+  &.disabled {
+    opacity: 0.55;
+  }
 }
 
 .group {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
 }
 
 .lbl {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #57606a;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-right: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #57606a;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-right: 0.25rem;
 }
 
 .sel,
 .num,
 .dt {
-    background: #ffffff;
-    color: #24292f;
-    border: 1px solid #d0d7de;
-    border-radius: 6px;
-    padding: 0.35rem 0.6rem;
-    font-size: 0.85rem;
-    outline: none;
+  background: #ffffff;
+  color: #24292f;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.85rem;
+  outline: none;
 
-    &:focus {
-        border-color: #0969da;
-        box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.15);
-    }
+  &:focus {
+    border-color: #0969da;
+    box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.15);
+  }
 
-    &:disabled {
-        background: #f6f8fa;
-        cursor: not-allowed;
-    }
+  &:disabled {
+    background: #f6f8fa;
+    cursor: not-allowed;
+  }
 }
 
 .sel {
-    min-width: 260px;
+  min-width: 260px;
 }
 
 .num {
-    width: 80px;
+  width: 80px;
 }
 
 .btn {
-    background: #f6f8fa;
-    color: #24292f;
-    border: 1px solid #d0d7de;
-    border-radius: 6px;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: background 0.15s;
+  background: #f6f8fa;
+  color: #24292f;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover:not(:disabled) {
+    background: #eaeef2;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &.btn-sm {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.78rem;
+  }
+
+  &.btn-primary {
+    background: #0969da;
+    color: #fff;
+    border-color: #0969da;
 
     &:hover:not(:disabled) {
-        background: #eaeef2;
+      background: #0860c8;
     }
+  }
 
-    &:disabled {
-        cursor: not-allowed;
-        opacity: 0.55;
+  &.btn-success {
+    background: #1a7f37;
+    color: #fff;
+    border-color: #1a7f37;
+
+    &:hover:not(:disabled) {
+      background: #166d2f;
     }
+  }
 
-    &.btn-sm {
-        padding: 0.25rem 0.55rem;
-        font-size: 0.78rem;
+  &.btn-danger {
+    background: #cf222e;
+    color: #fff;
+    border-color: #cf222e;
+
+    &:hover:not(:disabled) {
+      background: #b81c27;
     }
-
-    &.btn-primary {
-        background: #0969da;
-        color: #fff;
-        border-color: #0969da;
-
-        &:hover:not(:disabled) {
-            background: #0860c8;
-        }
-    }
-
-    &.btn-success {
-        background: #1a7f37;
-        color: #fff;
-        border-color: #1a7f37;
-
-        &:hover:not(:disabled) {
-            background: #166d2f;
-        }
-    }
-
-    &.btn-danger {
-        background: #cf222e;
-        color: #fff;
-        border-color: #cf222e;
-
-        &:hover:not(:disabled) {
-            background: #b81c27;
-        }
-    }
+  }
 }
 
 .chips {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
 }
 
 .chip {
-    background: #ddf4ff;
-    color: #0969da;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
+  background: #ddf4ff;
+  color: #0969da;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .chip-x {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    color: #0969da;
-    font-size: 1rem;
-    line-height: 1;
-    padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #0969da;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0;
 }
 
 .progress-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
 .progress-bar {
-    width: 100%;
-    height: 8px;
-    background: #eaeef2;
-    border-radius: 4px;
-    overflow: hidden;
+  width: 100%;
+  height: 8px;
+  background: #eaeef2;
+  border-radius: 4px;
+  overflow: hidden;
 }
 
 .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #0969da, #1a7f37);
-    transition: width 0.4s ease-out;
+  height: 100%;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+  transition: width 0.4s ease-out;
 }
 
 .progress-meta {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    font-size: 0.8rem;
-    color: #57606a;
-    font-variant-numeric: tabular-nums;
-    flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.8rem;
+  color: #57606a;
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
 }
 
 .badge {
-    padding: 0.1rem 0.5rem;
-    border-radius: 4px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    background: #eaeef2;
-    color: #57606a;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  background: #eaeef2;
+  color: #57606a;
 
-    &.playing {
-        background: #1a7f37;
-        color: #fff;
-    }
+  &.playing {
+    background: #1a7f37;
+    color: #fff;
+  }
 
-    &.paused {
-        background: #bf8700;
-        color: #fff;
-    }
+  &.paused {
+    background: #bf8700;
+    color: #fff;
+  }
 }

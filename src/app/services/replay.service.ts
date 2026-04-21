@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription, interval, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
     ApiResponse,
@@ -10,8 +10,14 @@ import {
 } from '../models/tick-data.model';
 
 @Injectable({ providedIn: 'root' })
-export class ReplayService {
+export class ReplayService implements OnDestroy {
     private baseUrl = `${environment.apiUrl}/api/replay`;
+
+    /** Single shared replay-status stream consumed by all components. */
+    readonly status$ = new BehaviorSubject<ReplayStatus | null>(null);
+
+    private pollSub: Subscription | null = null;
+    private subscribers = 0;
 
     constructor(private http: HttpClient) { }
 
@@ -53,7 +59,50 @@ export class ReplayService {
         return this.http.post<ApiResponse>(`${this.baseUrl}/stop`, null);
     }
 
-    getStatus(): Observable<ReplayStatus> {
-        return this.http.get<ReplayStatus>(`${this.baseUrl}/status`);
+    /**
+     * Fetch status once and cache it in status$.
+     * Use this instead of calling getStatus directly from multiple components.
+     */
+    refreshStatus(): Observable<ReplayStatus> {
+        return this.http
+            .get<ReplayStatus>(`${this.baseUrl}/status`)
+            .pipe(tap(s => this.status$.next(s)));
+    }
+
+    /**
+     * Start a reference-counted 1s poll. Only one HTTP call fires per second
+     * regardless of how many components call this.
+     * The poll auto-stops when the backend reports !loaded or neither playing
+     * nor paused (i.e. session ended or stopped).
+     */
+    ensurePolling(): void {
+        this.subscribers++;
+        if (this.pollSub) return;
+        this.pollSub = interval(1000).subscribe(() => {
+            this.refreshStatus().subscribe({
+                next: s => {
+                    if (!s.loaded || (!s.playing && !s.paused)) {
+                        this.stopPolling(true);
+                    }
+                },
+                error: () => { /* transient */ },
+            });
+        });
+    }
+
+    /** Release one reference. When count hits zero the poll stops. */
+    releasePolling(): void {
+        if (this.subscribers > 0) this.subscribers--;
+        if (this.subscribers === 0) this.stopPolling(false);
+    }
+
+    private stopPolling(resetRefs: boolean): void {
+        this.pollSub?.unsubscribe();
+        this.pollSub = null;
+        if (resetRefs) this.subscribers = 0;
+    }
+
+    ngOnDestroy(): void {
+        this.stopPolling(true);
     }
 }
