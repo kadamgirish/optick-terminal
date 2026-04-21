@@ -4,15 +4,17 @@
     </div>
 
     <div class="header-center">
-        <select [(ngModel)]="selectedIndex" class="index-select">
+        <select [(ngModel)]="selectedIndex" class="index-select" [disabled]="isReplay">
             @for (idx of indices; track idx) {
             <option [value]="idx">{{ idx }}</option>
             }
         </select>
-        <button class="btn btn-primary" (click)="onSubscribe()" [disabled]="subscribing || isAlreadySubscribed()">
+        <button class="btn btn-primary" (click)="onSubscribe()"
+            [disabled]="subscribing || isAlreadySubscribed() || isReplay"
+            [title]="isReplay ? 'Live subscribe disabled while in Replay mode' : ''">
             {{ subscribing ? 'Subscribing...' : isAlreadySubscribed() ? 'Subscribed' : 'Subscribe' }}
         </button>
-        <button class="btn btn-danger" (click)="onDisconnect()">Disconnect</button>
+        <button class="btn btn-danger" (click)="onDisconnect()" [disabled]="isReplay">Disconnect</button>
     </div>
 
     <div class="header-right">

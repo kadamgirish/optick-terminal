@@ -1,6 +1,17 @@
 <div class="dashboard">
   <app-header-bar />
 
+  <div class="mode-toggle">
+    <span class="mode-label">Mode:</span>
+    <button class="mode-btn" [class.active]="mode==='LIVE'" (click)="onSelectLive()">Live</button>
+    <button class="mode-btn" [class.active]="mode==='REPLAY'" (click)="onSelectReplay()">Replay</button>
+    <span class="mode-hint" [class.on]="mode!=='NONE'">{{ mode }}</span>
+  </div>
+
+  @if (mode === 'REPLAY') {
+    <app-replay-panel />
+  }
+
   <div class="dashboard-body">
     <div class="dashboard-section">
       <app-spot-index />
@@ -15,4 +26,6 @@
       <app-stocks-table />
     </div>
   </div>
+
+  <app-toast-container />
 </div>
