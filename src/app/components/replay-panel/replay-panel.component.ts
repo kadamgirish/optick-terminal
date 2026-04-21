@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, Subscription, interval, takeUntil } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { FeedModeService } from '../../services/feed-mode.service';
 import { ReplayService } from '../../services/replay.service';
@@ -33,7 +33,7 @@ export class ReplayPanelComponent implements OnInit, OnDestroy {
     loading = false;
 
     private destroy$ = new Subject<void>();
-    private polling = false;
+    private statusSub: Subscription | null = null;
 
     constructor(
         private replay: ReplayService,
@@ -45,37 +45,27 @@ export class ReplayPanelComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.loadDatasets();
 
-        // Subscribe to the shared status stream — no extra HTTP call.
-        this.replay.status$
-            .pipe(takeUntil(this.destroy$))
-            .subscribe(st => {
+        // Restore state from backend on load.
+        this.replay.getStatus().subscribe({
+            next: st => {
                 this.status = st;
-                if (st?.loaded && !this.loadedInfo) {
+                if (st.loaded) {
+                    this.feedMode.setMode('REPLAY');
+                    this.selectedSessionId = st.sessionId ?? '';
                     this.loadedInfo = {
                         sessionId: st.sessionId ?? '',
                         totalFrames: st.totalFrames,
                         sessionStart: st.sessionStart ?? '',
                         durationSeconds: 0,
                     };
-                    this.selectedSessionId = st.sessionId ?? this.selectedSessionId;
                     this.speedInput = st.speed || 1;
-                    if (!this.seekValue) this.seekValue = this.toLocalInput(st.sessionStart);
+                    this.seekValue = this.toLocalInput(st.sessionStart);
+                    this.startStatusPolling();
                     this.refreshSubscribedGroups();
-                    this.ensurePolling();
                 }
-            });
-
-        // If status$ has nothing yet (cold start in REPLAY panel), fetch once.
-        if (!this.replay.status$.value) {
-            this.replay.refreshStatus().subscribe({
-                next: st => {
-                    if (st.loaded) {
-                        this.feedMode.setMode('REPLAY');
-                    }
-                },
-                error: () => { /* ignore */ },
-            });
-        }
+            },
+            error: () => { /* ignore */ },
+        });
 
         this.api.subscribedIndices$
             .pipe(takeUntil(this.destroy$))
@@ -85,13 +75,15 @@ export class ReplayPanelComponent implements OnInit, OnDestroy {
             .pipe(takeUntil(this.destroy$))
             .subscribe(mode => {
                 if (mode !== 'REPLAY') {
-                    this.stopPolling();
+                    this.stopStatusPolling();
+                } else if (this.loadedInfo) {
+                    this.startStatusPolling();
                 }
             });
     }
 
     ngOnDestroy(): void {
-        this.stopPolling();
+        this.stopStatusPolling();
         this.destroy$.next();
         this.destroy$.complete();
     }
@@ -119,9 +111,8 @@ export class ReplayPanelComponent implements OnInit, OnDestroy {
                 this.seekValue = this.toLocalInput(info.sessionStart);
                 this.toast.success(`Loaded ${info.sessionId} (${info.totalFrames} frames)`);
                 this.loading = false;
-                // Single call to warm the cache; ensurePolling fires next poll at +1s.
-                this.replay.refreshStatus().subscribe();
-                this.ensurePolling();
+                this.pollStatusOnce();
+                this.startStatusPolling();
             },
             error: err => {
                 this.toast.error(this.errMsg(err, 'Load failed'));
@@ -158,10 +149,7 @@ export class ReplayPanelComponent implements OnInit, OnDestroy {
     // ---- playback ----
     onStart(): void {
         this.replay.start().subscribe({
-            next: r => {
-                this.toast.success(r.message || 'Started');
-                this.ensurePolling();
-            },
+            next: r => this.toast.success(r.message || 'Started'),
             error: err => this.toast.error(this.errMsg(err, 'Start failed')),
         });
     }
@@ -175,10 +163,7 @@ export class ReplayPanelComponent implements OnInit, OnDestroy {
 
     onResume(): void {
         this.replay.resume().subscribe({
-            next: r => {
-                this.toast.show(r.message || 'Resumed', 'info');
-                this.ensurePolling();
-            },
+            next: r => this.toast.show(r.message || 'Resumed', 'info'),
             error: err => this.toast.error(this.errMsg(err, 'Resume failed')),
         });
     }
@@ -189,8 +174,7 @@ export class ReplayPanelComponent implements OnInit, OnDestroy {
                 this.toast.show(r.message || 'Stopped', 'info');
                 this.loadedInfo = null;
                 this.status = null;
-                this.stopPolling();
-                this.replay.status$.next(null);
+                this.stopStatusPolling();
                 this.api.emitClearAll();
                 this.api.subscribedIndices$.next([]);
                 this.feedMode.setMode('NONE');
@@ -218,6 +202,7 @@ export class ReplayPanelComponent implements OnInit, OnDestroy {
 
     onSeek(): void {
         if (!this.seekValue) return;
+        // seekValue is a datetime-local value like "2026-04-17T09:15"; treat as IST (+05:30)
         const iso = this.localInputToIstIso(this.seekValue);
         this.replay.seek(iso).subscribe({
             next: r => this.toast.show(r.message || `Seeked to ${iso}`, 'info'),
@@ -234,17 +219,22 @@ export class ReplayPanelComponent implements OnInit, OnDestroy {
         this.onSeek();
     }
 
-    // ---- polling lifecycle (ref-counted in ReplayService) ----
-    private ensurePolling(): void {
-        if (this.polling) return;
-        this.polling = true;
-        this.replay.ensurePolling();
+    // ---- status polling ----
+    private startStatusPolling(): void {
+        if (this.statusSub) return;
+        this.statusSub = interval(1000).subscribe(() => this.pollStatusOnce());
     }
 
-    private stopPolling(): void {
-        if (!this.polling) return;
-        this.polling = false;
-        this.replay.releasePolling();
+    private stopStatusPolling(): void {
+        this.statusSub?.unsubscribe();
+        this.statusSub = null;
+    }
+
+    private pollStatusOnce(): void {
+        this.replay.getStatus().subscribe({
+            next: st => (this.status = st),
+            error: () => { /* ignore transient errors */ },
+        });
     }
 
     // Rebuild subscription chips after a restored replay session (refresh).
@@ -264,13 +254,17 @@ export class ReplayPanelComponent implements OnInit, OnDestroy {
         return err?.error?.message || err?.message || fallback;
     }
 
+    /** Convert backend IST ISO to datetime-local input value (YYYY-MM-DDTHH:MM). */
     private toLocalInput(iso: string | null): string {
         if (!iso) return '';
+        // "2026-04-17T09:00:38.342+05:30" -> "2026-04-17T09:00"
         const m = iso.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
         return m ? `${m[1]}T${m[2]}` : '';
     }
 
+    /** Convert datetime-local input (assumed IST) to ISO with +05:30 offset. */
     private localInputToIstIso(v: string): string {
+        // v like "2026-04-17T09:15" -> append :00 and +05:30
         const withSec = v.length === 16 ? `${v}:00` : v;
         return `${withSec}+05:30`;
     }
