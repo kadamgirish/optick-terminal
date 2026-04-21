@@ -1,0 +1,18 @@
+<div class="dashboard">
+  <app-header-bar />
+
+  <div class="dashboard-body">
+    <div class="dashboard-section">
+      <app-spot-index />
+    </div>
+
+    <div class="dashboard-section">
+      <app-options-chain [spotLtp]="spotLtp" />
+    </div>
+
+    <div class="dashboard-grid">
+      <app-futures-widget />
+      <app-stocks-table />
+    </div>
+  </div>
+</div>

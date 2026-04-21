@@ -1,0 +1,22 @@
+<div class="spot-index-container">
+    @if (ticks.length === 0) {
+    <div class="empty-state">Waiting for index data...</div>
+    }
+    @for (tick of ticks; track tick.symbol) {
+    <div class="index-card" [class.positive]="isPositive(tick)" [class.negative]="!isPositive(tick)">
+        <div class="index-symbol">{{ tick.symbol }}</div>
+        <div class="index-ltp">{{ tick.ltp | number:'1.2-2' }}</div>
+        <div class="index-change">
+            <span class="change-abs">{{ getChange(tick) | number:'1.2-2' }}</span>
+            <span class="change-pct">({{ getChangePercent(tick) | number:'1.2-2' }}%)</span>
+        </div>
+        <div class="index-meta">
+            <span>O: {{ tick.open | number:'1.2-2' }}</span>
+            <span>H: {{ tick.high | number:'1.2-2' }}</span>
+            <span>L: {{ tick.low | number:'1.2-2' }}</span>
+            <span>C: {{ tick.close | number:'1.2-2' }}</span>
+        </div>
+        <div class="index-timestamp">{{ tick.timestamp }}</div>
+    </div>
+    }
+</div>

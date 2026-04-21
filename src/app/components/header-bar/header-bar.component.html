@@ -1,0 +1,38 @@
+<header class="header-bar">
+    <div class="header-left">
+        <span class="logo">Optick</span>
+    </div>
+
+    <div class="header-center">
+        <select [(ngModel)]="selectedIndex" class="index-select">
+            @for (idx of indices; track idx) {
+            <option [value]="idx">{{ idx }}</option>
+            }
+        </select>
+        <button class="btn btn-primary" (click)="onSubscribe()" [disabled]="subscribing || isAlreadySubscribed()">
+            {{ subscribing ? 'Subscribing...' : isAlreadySubscribed() ? 'Subscribed' : 'Subscribe' }}
+        </button>
+        <button class="btn btn-danger" (click)="onDisconnect()">Disconnect</button>
+    </div>
+
+    <div class="header-right">
+        <span class="status-led" [class.connected]="connected" [class.disconnected]="!connected"></span>
+        <span class="status-text">{{ connected ? 'Connected' : 'Disconnected' }}</span>
+        <span class="instrument-count">{{ subscribedCount }} instruments</span>
+    </div>
+
+    @if (subscribedIndices.length > 0) {
+    <div class="subscribed-chips">
+        @for (sym of subscribedIndices; track sym) {
+        <span class="chip">
+            {{ sym }}
+            <button class="chip-remove" (click)="onUnsubscribe(sym)" title="Unsubscribe {{ sym }}">&times;</button>
+        </span>
+        }
+    </div>
+    }
+
+    @if (message) {
+    <div class="header-message">{{ message }}</div>
+    }
+</header>

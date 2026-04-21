@@ -1,0 +1,54 @@
+<div class="stocks-container">
+    @if (indices.length === 0) {
+    <div class="empty-state">Waiting for stock data...</div>
+    } @else {
+    @for (idx of indices; track idx) {
+    <div class="index-section">
+        <h3 class="section-title">{{ idx }} Stocks <span class="stock-count">({{ getStockCount(idx) }})</span></h3>
+        @if (getStocks(idx).length === 0) {
+        <div class="empty-state">Waiting for {{ idx }} stock data...</div>
+        } @else {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th (click)="sort('symbol')" class="sortable">Symbol <span class="sort-icon">{{
+                                getSortIcon('symbol') }}</span></th>
+                        <th (click)="sort('ltp')" class="sortable">LTP <span class="sort-icon">{{ getSortIcon('ltp')
+                                }}</span></th>
+                        <th (click)="sort('change')" class="sortable">Change <span class="sort-icon">{{
+                                getSortIcon('change') }}</span></th>
+                        <th (click)="sort('changePercent')" class="sortable">Change% <span class="sort-icon">{{
+                                getSortIcon('changePercent') }}</span></th>
+                        <th (click)="sort('bid')" class="sortable">Bid <span class="sort-icon">{{
+                                getSortIcon('bid') }}</span></th>
+                        <th (click)="sort('ask')" class="sortable">Ask <span class="sort-icon">{{
+                                getSortIcon('ask') }}</span></th>
+                        <th (click)="sort('volume')" class="sortable">Volume <span class="sort-icon">{{
+                                getSortIcon('volume') }}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (stock of getStocks(idx); track stock.securityId) {
+                    <tr>
+                        <td class="symbol-cell">{{ stock.symbol }}</td>
+                        <td>{{ stock.ltp | number:'1.2-2' }}</td>
+                        <td [class.positive]="isPositive(stock)" [class.negative]="!isPositive(stock)">
+                            {{ getChange(stock) | number:'1.2-2' }}
+                        </td>
+                        <td [class.positive]="isPositive(stock)" [class.negative]="!isPositive(stock)">
+                            {{ getChangePercent(stock) | number:'1.2-2' }}%
+                        </td>
+                        <td>{{ getBidPrice(stock) | number:'1.2-2' }}</td>
+                        <td>{{ getAskPrice(stock) | number:'1.2-2' }}</td>
+                        <td>{{ stock.volume | number:'1.0-0' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </div>
+    }
+    }
+</div>

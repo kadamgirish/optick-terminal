@@ -1,0 +1,100 @@
+.stocks-container {
+  padding: 1rem;
+}
+
+.section-title {
+  color: #24292f;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+
+  .stock-count {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #57606a;
+  }
+}
+
+.empty-state {
+  color: #57606a;
+  font-size: 0.9rem;
+  padding: 1rem 0;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+th {
+  background: #f6f8fa;
+  color: #57606a;
+  padding: 0.5rem 0.75rem;
+  text-align: right;
+  font-weight: 600;
+  border-bottom: 2px solid #d0d7de;
+  white-space: nowrap;
+
+  &:first-child {
+    text-align: left;
+  }
+}
+
+.sortable {
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    color: #24292f;
+  }
+}
+
+.sort-icon {
+  font-size: 0.7rem;
+  margin-left: 0.25rem;
+  color: #0969da;
+}
+
+td {
+  padding: 0.45rem 0.75rem;
+  text-align: right;
+  color: #24292f;
+  border-bottom: 1px solid #eaeef2;
+  font-variant-numeric: tabular-nums;
+
+  &:first-child {
+    text-align: left;
+  }
+}
+
+.symbol-cell {
+  font-weight: 600;
+  color: #24292f;
+}
+
+.positive {
+  color: #1a7f37;
+  font-weight: 600;
+}
+
+.negative {
+  color: #cf222e;
+  font-weight: 600;
+}
+
+tbody tr:hover td {
+  background: rgba(0, 0, 0, 0.02);
+}

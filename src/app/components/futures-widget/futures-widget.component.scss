@@ -1,0 +1,153 @@
+.futures-container {
+  padding: 1rem;
+}
+
+.section-title {
+  color: #24292f;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.empty-state {
+  color: #57606a;
+  font-size: 0.9rem;
+  padding: 1rem 0;
+}
+
+.futures-card {
+  background: #ffffff;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+  &.positive {
+    border-left: 3px solid #2da44e;
+  }
+
+  &.negative {
+    border-left: 3px solid #cf222e;
+  }
+}
+
+.futures-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.futures-symbol {
+  color: #24292f;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.futures-expiry {
+  color: #57606a;
+  font-size: 0.75rem;
+}
+
+.futures-ltp-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.futures-ltp {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #24292f;
+}
+
+.futures-change {
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  &.up {
+    color: #1a7f37;
+  }
+  &.down {
+    color: #cf222e;
+  }
+}
+
+.futures-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+
+  .label {
+    font-size: 0.7rem;
+    color: #57606a;
+    text-transform: uppercase;
+  }
+
+  .value {
+    font-size: 0.85rem;
+    color: #24292f;
+    font-variant-numeric: tabular-nums;
+
+    &.oi-up {
+      color: #1a7f37;
+      font-weight: 600;
+    }
+
+    &.oi-down {
+      color: #cf222e;
+      font-weight: 600;
+    }
+  }
+}
+
+.depth-section {
+  margin-top: 0.5rem;
+}
+
+.depth-title {
+  font-size: 0.8rem;
+  color: #57606a;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.depth-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+
+  th {
+    background: #f6f8fa;
+    color: #57606a;
+    padding: 0.35rem 0.5rem;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  td {
+    padding: 0.3rem 0.5rem;
+    text-align: right;
+    color: #24292f;
+    border-bottom: 1px solid #eaeef2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bid-qty,
+  .bid-price {
+    color: #1a7f37;
+  }
+
+  .ask-price,
+  .ask-qty {
+    color: #cf222e;
+  }
+}

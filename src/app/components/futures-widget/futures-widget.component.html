@@ -1,0 +1,70 @@
+<div class="futures-container">
+    @if (symbols.length === 0) {
+    <h3 class="section-title">Futures</h3>
+    <div class="empty-state">Waiting for futures data...</div>
+    }
+    @for (symbol of symbols; track symbol) {
+    <h3 class="section-title">Futures ({{ symbol }})</h3>
+    @for (tick of getTicks(symbol); track tick.securityId) {
+    <div class="futures-card" [class.positive]="isPositive(tick)" [class.negative]="!isPositive(tick)">
+        <div class="futures-header">
+            <span class="futures-symbol">{{ tick.tradingSymbol || tick.symbol }}</span>
+            <span class="futures-expiry">{{ tick.expiryDate }}</span>
+        </div>
+
+        <div class="futures-ltp-row">
+            <span class="futures-ltp">{{ tick.ltp | number:'1.2-2' }}</span>
+            <span class="futures-change" [class.up]="isPositive(tick)" [class.down]="!isPositive(tick)">
+                {{ getChange(tick) | number:'1.2-2' }} ({{ getChangePercent(tick) | number:'1.2-2' }}%)
+            </span>
+        </div>
+
+        <div class="futures-stats">
+            <div class="stat"><span class="label">Open</span><span class="value">{{ tick.open | number:'1.2-2' }}</span>
+            </div>
+            <div class="stat"><span class="label">High</span><span class="value">{{ tick.high | number:'1.2-2' }}</span>
+            </div>
+            <div class="stat"><span class="label">Low</span><span class="value">{{ tick.low | number:'1.2-2' }}</span>
+            </div>
+            <div class="stat"><span class="label">Close</span><span class="value">{{ tick.close | number:'1.2-2'
+                    }}</span></div>
+            <div class="stat"><span class="label">Volume</span><span class="value">{{ tick.volume | number:'1.0-0'
+                    }}</span></div>
+            <div class="stat"><span class="label">OI</span><span class="value">{{ tick.oi | number:'1.0-0' }}</span>
+            </div>
+            <div class="stat"><span class="label">OI Chg</span><span class="value" [class.oi-up]="getOiChange(tick) > 0"
+                    [class.oi-down]="getOiChange(tick) < 0">{{ getOiChange(tick) | number:'1.0-0' }}</span>
+            </div>
+            <div class="stat"><span class="label">ATP</span><span class="value">{{ tick.atp | number:'1.2-2' }}</span>
+            </div>
+        </div>
+
+        @if (tick.depth && tick.depth.length > 0) {
+        <div class="depth-section">
+            <div class="depth-title">Market Depth</div>
+            <table class="depth-table">
+                <thead>
+                    <tr>
+                        <th>Bid Qty</th>
+                        <th>Bid Price</th>
+                        <th>Ask Price</th>
+                        <th>Ask Qty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (level of tick.depth; track level.level) {
+                    <tr>
+                        <td class="bid-qty">{{ level.bidQty | number:'1.0-0' }}</td>
+                        <td class="bid-price">{{ level.bidPrice | number:'1.2-2' }}</td>
+                        <td class="ask-price">{{ level.askPrice | number:'1.2-2' }}</td>
+                        <td class="ask-qty">{{ level.askQty | number:'1.0-0' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </div>
+    }
+    }
+</div>

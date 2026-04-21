@@ -1,0 +1,56 @@
+<div class="options-chain">
+    @if (symbols.length === 0) {
+    <h3 class="section-title">Options Chain</h3>
+    <div class="empty-state">Waiting for options data...</div>
+    }
+    @for (symbol of symbols; track symbol) {
+    <h3 class="section-title">Options Chain ({{ symbol }})</h3>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th colspan="6" class="ce-header">CALLS (CE)</th>
+                    <th class="strike-header">Strike</th>
+                    <th colspan="6" class="pe-header">PUTS (PE)</th>
+                </tr>
+                <tr>
+                    <th>OI</th>
+                    <th>Chg in OI</th>
+                    <th>Volume</th>
+                    <th>LTP</th>
+                    <th>Bid</th>
+                    <th>Ask</th>
+                    <th></th>
+                    <th>Bid</th>
+                    <th>Ask</th>
+                    <th>LTP</th>
+                    <th>Volume</th>
+                    <th>Chg in OI</th>
+                    <th>OI</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (row of getRows(symbol); track row.strikePrice) {
+                <tr [class.atm-row]="isAtm(row, getRows(symbol))">
+                    <td>{{ row.ce?.oi | number:'1.0-0' }}</td>
+                    <td [class.oi-positive]="(row.ce?.oiChange ?? 0) > 0"
+                        [class.oi-negative]="(row.ce?.oiChange ?? 0) < 0">{{ row.ce?.oiChange | number:'1.0-0' }}</td>
+                    <td>{{ row.ce?.volume | number:'1.0-0' }}</td>
+                    <td [class]="row.ceFlash || ''">{{ row.ce?.ltp | number:'1.2-2' }}</td>
+                    <td>{{ getBidPrice(row.ce) | number:'1.2-2' }}</td>
+                    <td>{{ getAskPrice(row.ce) | number:'1.2-2' }}</td>
+                    <td class="strike-cell">{{ row.strikePrice | number:'1.0-0' }}</td>
+                    <td>{{ getBidPrice(row.pe) | number:'1.2-2' }}</td>
+                    <td>{{ getAskPrice(row.pe) | number:'1.2-2' }}</td>
+                    <td [class]="row.peFlash || ''">{{ row.pe?.ltp | number:'1.2-2' }}</td>
+                    <td>{{ row.pe?.volume | number:'1.0-0' }}</td>
+                    <td [class.oi-positive]="(row.pe?.oiChange ?? 0) > 0"
+                        [class.oi-negative]="(row.pe?.oiChange ?? 0) < 0">{{ row.pe?.oiChange | number:'1.0-0' }}</td>
+                    <td>{{ row.pe?.oi | number:'1.0-0' }}</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</div>
