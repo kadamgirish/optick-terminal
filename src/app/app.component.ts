@@ -6,6 +6,7 @@ import { SpotIndexComponent } from './components/spot-index/spot-index.component
 import { OptionsChainComponent } from './components/options-chain/options-chain.component';
 import { FuturesWidgetComponent } from './components/futures-widget/futures-widget.component';
 import { StocksTableComponent } from './components/stocks-table/stocks-table.component';
+import { ReplayPageComponent } from './components/replay-page/replay-page.component';
 import { WebSocketService } from './services/websocket.service';
 import { ApiService } from './services/api.service';
 import { TickData } from './models/tick-data.model';
@@ -16,6 +17,7 @@ import { TickData } from './models/tick-data.model';
   imports: [
     CommonModule,
     HeaderBarComponent,
+    ReplayPageComponent,
     SpotIndexComponent,
     OptionsChainComponent,
     FuturesWidgetComponent,

@@ -1,0 +1,57 @@
+<div class="replay-bar" [class.expanded]="expanded">
+    <div class="replay-header" (click)="toggle()">
+        <span class="title">REPLAY</span>
+        <span class="state-pill" [attr.data-state]="state">{{ state }}</span>
+        <span *ngIf="activeSessionId" class="active-session" title="active session">
+            {{ activeSessionId }}
+        </span>
+        <span *ngIf="isActive" class="active-meta">
+            frames: {{ framesPushed }} · ts: {{ formatTimestamp(currentTimestampNanos) }}
+        </span>
+        <span class="spacer"></span>
+        <span class="caret">{{ expanded ? '▾' : '▸' }}</span>
+    </div>
+
+    <div class="replay-body" *ngIf="expanded">
+        <div class="row">
+            <label>Session</label>
+            <select [(ngModel)]="selectedSessionId" [disabled]="isActive">
+                <option *ngIf="sessions.length === 0" value="">— no sessions found —</option>
+                <option *ngFor="let s of sessions" [value]="s.sessionId">
+                    {{ s.sessionId }} · {{ s.feedMode }} · {{ s.instrumentCount }} inst · {{
+                    formatBytes(s.framesBinBytes) }}
+                </option>
+            </select>
+            <button class="btn btn-ghost" type="button" (click)="loadSessions()" [disabled]="busy">↻</button>
+        </div>
+
+        <div class="row">
+            <label>Speed</label>
+            <input type="number" min="0.1" step="0.5" [(ngModel)]="speed" [disabled]="isActive" />
+            <span class="hint">× real-time (e.g. 1, 10, 30, 100)</span>
+        </div>
+
+        <div class="row actions">
+            <button class="btn btn-primary" type="button" (click)="onStart()"
+                [disabled]="busy || isActive || !selectedSessionId">
+                ▶ Start
+            </button>
+            <button class="btn" type="button" (click)="onPause()" [disabled]="busy || !isPlaying">
+                ⏸ Pause
+            </button>
+            <button class="btn" type="button" (click)="onResume()" [disabled]="busy || !isPaused">
+                ⏵ Resume
+            </button>
+            <button class="btn btn-danger" type="button" (click)="onStop()" [disabled]="busy || !isActive">
+                ⏹ Stop
+            </button>
+            <button class="btn btn-ghost" type="button" (click)="onRefreshStatus()" [disabled]="busy">
+                Status
+            </button>
+        </div>
+
+        <div class="message" *ngIf="message" [class.ok]="messageKind === 'ok'" [class.err]="messageKind === 'err'">
+            {{ message }}
+        </div>
+    </div>
+</div>

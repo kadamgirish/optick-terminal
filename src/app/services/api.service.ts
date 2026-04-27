@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { ApiResponse, IndexInstrument, WsStatus } from '../models/tick-data.model';
+import { ReplayManifest, ReplaySessionSummary, ReplayStatus } from '../models/replay.model';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -83,5 +84,41 @@ export class ApiService {
 
     getIndices(): Observable<IndexInstrument[]> {
         return this.http.get<IndexInstrument[]>(`${this.baseUrl}/api/indices`);
+    }
+
+    // ── Replay ────────────────────────────────────────────────────────────
+
+    listReplaySessions(): Observable<ReplaySessionSummary[]> {
+        return this.http.get<ReplaySessionSummary[]>(`${this.baseUrl}/api/replay/sessions`);
+    }
+
+    getReplayManifest(sessionId: string): Observable<ReplayManifest> {
+        return this.http.get<ReplayManifest>(
+            `${this.baseUrl}/api/replay/sessions/${encodeURIComponent(sessionId)}/manifest`
+        );
+    }
+
+    startReplay(sessionId: string, speed: number): Observable<ApiResponse> {
+        return this.http.post<ApiResponse>(
+            `${this.baseUrl}/api/replay/start`,
+            null,
+            { params: { session: sessionId, speed: String(speed) } }
+        );
+    }
+
+    pauseReplay(): Observable<ApiResponse> {
+        return this.http.post<ApiResponse>(`${this.baseUrl}/api/replay/pause`, null);
+    }
+
+    resumeReplay(): Observable<ApiResponse> {
+        return this.http.post<ApiResponse>(`${this.baseUrl}/api/replay/resume`, null);
+    }
+
+    stopReplay(): Observable<ApiResponse> {
+        return this.http.post<ApiResponse>(`${this.baseUrl}/api/replay/stop`, null);
+    }
+
+    getReplayStatus(): Observable<ReplayStatus> {
+        return this.http.get<ReplayStatus>(`${this.baseUrl}/api/replay/status`);
     }
 }
