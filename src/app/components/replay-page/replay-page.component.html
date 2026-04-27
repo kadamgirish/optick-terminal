@@ -5,6 +5,9 @@
         <span *ngIf="activeSessionId" class="active-session" title="active session">
             {{ activeSessionId }}
         </span>
+        <span *ngIf="activeIndexFilter" class="active-session" title="index filter">
+            [{{ activeIndexFilter }}]
+        </span>
         <span *ngIf="isActive" class="active-meta">
             frames: {{ framesPushed }} · ts: {{ formatTimestamp(currentTimestampNanos) }}
         </span>
@@ -15,7 +18,7 @@
     <div class="replay-body" *ngIf="expanded">
         <div class="row">
             <label>Session</label>
-            <select [(ngModel)]="selectedSessionId" [disabled]="isActive">
+            <select [(ngModel)]="selectedSessionId" [disabled]="isActive" (change)="onSessionChange()">
                 <option *ngIf="sessions.length === 0" value="">— no sessions found —</option>
                 <option *ngFor="let s of sessions" [value]="s.sessionId">
                     {{ s.sessionId }} · {{ s.feedMode }} · {{ s.instrumentCount }} inst · {{
@@ -23,6 +26,17 @@
                 </option>
             </select>
             <button class="btn btn-ghost" type="button" (click)="loadSessions()" [disabled]="busy">↻</button>
+        </div>
+
+        <div class="row">
+            <label>Index</label>
+            <select [(ngModel)]="selectedIndex" [disabled]="isActive || indices.length === 0">
+                <option value="">All ({{ indices.length }} indices)</option>
+                <option *ngFor="let i of indices" [value]="i.name">
+                    {{ i.name }} · {{ i.instrumentCount }} inst
+                </option>
+            </select>
+            <span class="hint">narrow playback to one parent index</span>
         </div>
 
         <div class="row">

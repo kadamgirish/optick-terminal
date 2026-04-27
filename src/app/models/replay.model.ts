@@ -40,4 +40,10 @@ export interface ReplayStatus {
     sessionId: string | null;
     framesPushed: number;
     currentTimestampNanos: number;
+    indexFilter: string | null;
+}
+
+export interface ReplayIndexEntry {
+    name: string;
+    instrumentCount: number;
 }

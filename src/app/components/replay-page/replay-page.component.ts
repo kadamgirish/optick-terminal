@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import {
+    ReplayIndexEntry,
     ReplayManifest,
     ReplaySessionSummary,
     ReplayState,
@@ -32,10 +33,14 @@ export class ReplayPageComponent implements OnInit {
 
     sessions: ReplaySessionSummary[] = [];
     selectedSessionId = '';
+    indices: ReplayIndexEntry[] = [];
+    /** Empty string means “All indices” — same semantics as omitting the param. */
+    selectedIndex = '';
     speed = 30;
 
     state: ReplayState = 'IDLE';
     activeSessionId: string | null = null;
+    activeIndexFilter: string | null = null;
     framesPushed = 0;
     currentTimestampNanos = 0;
     busy = false;
@@ -64,22 +69,46 @@ export class ReplayPageComponent implements OnInit {
                 if (!this.selectedSessionId && this.sessions.length > 0) {
                     this.selectedSessionId = this.sessions[0].sessionId;
                 }
+                if (this.selectedSessionId) {
+                    this.loadIndices();
+                }
             },
             error: err => this.flash(err?.error?.message || 'Failed to load sessions', 'err'),
+        });
+    }
+
+    onSessionChange(): void {
+        this.selectedIndex = '';
+        this.indices = [];
+        if (this.selectedSessionId) {
+            this.loadIndices();
+        }
+    }
+
+    private loadIndices(): void {
+        this.apiService.listReplayIndices(this.selectedSessionId).subscribe({
+            next: list => { this.indices = list ?? []; },
+            error: () => { this.indices = []; },
         });
     }
 
     onStart(): void {
         if (!this.selectedSessionId || this.busy) return;
         this.busy = true;
-        this.apiService.startReplay(this.selectedSessionId, this.speed).subscribe({
+        const chosenIndex = this.selectedIndex || undefined;
+        this.apiService.startReplay(this.selectedSessionId, this.speed, chosenIndex).subscribe({
             next: () => {
-                // Mirror live header-bar: locally push the basket indices into
-                // the BehaviorSubject so dashboard widgets call registerIndex(...).
-                this.apiService.getReplayManifest(this.selectedSessionId).subscribe({
-                    next: m => this.pushSubscribedIndices(m),
-                    error: () => { /* manifest fetch is best-effort */ },
-                });
+                if (chosenIndex) {
+                    // Single-index replay — only push that one so dashboard widgets
+                    // register exactly the same scope the backend is feeding.
+                    this.apiService.subscribedIndices$.next([chosenIndex]);
+                } else {
+                    // “All” — fall back to the basketPreset-derived parent list.
+                    this.apiService.getReplayManifest(this.selectedSessionId).subscribe({
+                        next: m => this.pushSubscribedIndices(m),
+                        error: () => { /* manifest fetch is best-effort */ },
+                    });
+                }
                 this.refreshStatus();
                 this.flash('Replay started', 'ok');
                 this.busy = false;
@@ -132,6 +161,7 @@ export class ReplayPageComponent implements OnInit {
             next: (s: ReplayStatus) => {
                 this.state = s.state;
                 this.activeSessionId = s.sessionId;
+                this.activeIndexFilter = s.indexFilter ?? null;
                 this.framesPushed = s.framesPushed ?? 0;
                 this.currentTimestampNanos = s.currentTimestampNanos ?? 0;
             },

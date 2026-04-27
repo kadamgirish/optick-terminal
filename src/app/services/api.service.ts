@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { ApiResponse, IndexInstrument, WsStatus } from '../models/tick-data.model';
-import { ReplayManifest, ReplaySessionSummary, ReplayStatus } from '../models/replay.model';
+import { ReplayIndexEntry, ReplayManifest, ReplaySessionSummary, ReplayStatus } from '../models/replay.model';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -98,11 +98,21 @@ export class ApiService {
         );
     }
 
-    startReplay(sessionId: string, speed: number): Observable<ApiResponse> {
+    listReplayIndices(sessionId: string): Observable<ReplayIndexEntry[]> {
+        return this.http.get<ReplayIndexEntry[]>(
+            `${this.baseUrl}/api/replay/sessions/${encodeURIComponent(sessionId)}/indices`
+        );
+    }
+
+    startReplay(sessionId: string, speed: number, index?: string): Observable<ApiResponse> {
+        const params: Record<string, string> = { session: sessionId, speed: String(speed) };
+        if (index && index.trim()) {
+            params['index'] = index.trim();
+        }
         return this.http.post<ApiResponse>(
             `${this.baseUrl}/api/replay/start`,
             null,
-            { params: { session: sessionId, speed: String(speed) } }
+            { params }
         );
     }
 
